@@ -1,4 +1,4 @@
-name: Deploy docs to Azure
+name: Deploy docs (Static Web Apps, conta Petra)
 
 on:
   push:
@@ -13,28 +13,21 @@ permissions:
 
 jobs:
   deploy:
-    name: Build & deploy /docs
+    name: Deploy /docs
     runs-on: ubuntu-latest
     environment:
       name: production
-      url: https://app-petraplatform-docs.azurewebsites.net
+      url: https://docs.petrasuite.ai
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Node 20
-        uses: actions/setup-node@v4
+      # Site 100% estático (HTML + Mermaid): vai para o Static Web Apps grátis, sem servidor.
+      - name: Deploy to Azure Static Web Apps
+        uses: Azure/static-web-apps-deploy@v1
         with:
-          node-version: '20'
-
-      - name: Install production deps
-        working-directory: ./docs
-        run: npm install --omit=dev
-
-      - name: Deploy to Azure Web App
-        uses: azure/webapps-deploy@v3
-        with:
-          app-name: app-petraplatform-docs
-          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
-          package: ./docs
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+          action: upload
+          app_location: docs
+          skip_app_build: true
